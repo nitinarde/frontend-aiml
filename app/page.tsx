@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -459,7 +460,51 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         <p className="mb-1 text-[11px] uppercase tracking-wide opacity-70">
           {isUser ? "You" : "Assistant"}
         </p>
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        {isUser ? (
+          <p className="whitespace-pre-wrap">{message.content}</p>
+        ) : (
+          <div className="answer-markdown">
+            <ReactMarkdown
+              components={{
+                p: ({ children }) => (
+                  <p className="mb-3 last:mb-0">{children}</p>
+                ),
+                ul: ({ children }) => (
+                  <ul className="mb-3 list-disc space-y-2 pl-5 last:mb-0">
+                    {children}
+                  </ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="mb-3 list-decimal space-y-2 pl-5 last:mb-0">
+                    {children}
+                  </ol>
+                ),
+                li: ({ children }) => <li className="leading-6">{children}</li>,
+                strong: ({ children }) => (
+                  <strong className="font-semibold text-zinc-900">
+                    {children}
+                  </strong>
+                ),
+                code: ({ children }) => (
+                  <code className="rounded bg-zinc-200 px-1.5 py-0.5 font-mono text-[0.85em]">
+                    {children}
+                  </code>
+                ),
+                h1: ({ children }) => (
+                  <h3 className="mb-2 text-base font-semibold">{children}</h3>
+                ),
+                h2: ({ children }) => (
+                  <h3 className="mb-2 text-base font-semibold">{children}</h3>
+                ),
+                h3: ({ children }) => (
+                  <h3 className="mb-2 text-sm font-semibold">{children}</h3>
+                ),
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
     </div>
   );
